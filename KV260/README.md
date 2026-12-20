@@ -9,7 +9,8 @@ From a freshly written Ubuntu SD card to PYNQ in JupyterLab.
 | 3 | Kria-PYNQ installation | Yes (commit `8b975f4`, 30 min 25 s) |
 | 4 | JupyterLab | Yes (opened from a PC, notebooks run) |
 
-Placeholders: `<board-ip>` is the address of the board, `<user>` the Ubuntu account.
+The commands use the defaults of the image: account `ubuntu`, board name `kria.local`. The name works when board and PC are in the same
+network (router with DHCP). When it is not found, use the address from step 1 instead.
 
 <br>
 
@@ -32,7 +33,7 @@ ip -brief addr
 ## 2. Login and system check
 
 ```
-ssh <user>@<board-ip>
+ssh ubuntu@kria.local
 ```
 
 ```
@@ -114,7 +115,7 @@ Installed versions (`pip list`):
 
 ## 4. JupyterLab
 
-Open `http://<board-ip>:9090/lab`. The password after the installation is `xilinx`.
+Open `http://kria.local:9090/lab`. The password after the installation is `xilinx`.
 
 JupyterLab runs as root, and everyone who knows the password has root access to the board. Change the password, and do not make
 the port reachable from outside the local network.
