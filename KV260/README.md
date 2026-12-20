@@ -5,12 +5,12 @@ From a freshly written Ubuntu SD card to PYNQ in JupyterLab.
 | Step | Content | Tested on the board |
 |---|---|---|
 | 1 | Ubuntu 22.04 SD card, first boot | Image boots and answers on the network |
-| 2 | Login, system check, fan | Yes (Ubuntu 22.04.4, kernel 5.15.0-1027-xilinx-zynqmp, XRT 2.13.479) |
-| 3 | Kria-PYNQ installation | Yes (commit `8b975f4`, 30 min 25 s) |
-| 4 | JupyterLab | Yes (opened from a PC, notebooks run) |
+| 2 | Connection to the PC | Address set and reached through a router; direct cable not tested yet |
+| 3 | Login, system check, fan | Yes (Ubuntu 22.04.4, kernel 5.15.0-1027-xilinx-zynqmp, XRT 2.13.479) |
+| 4 | Kria-PYNQ installation | Yes (commit `8b975f4`, 30 min 25 s) |
+| 5 | JupyterLab | Yes (opened from a PC, notebooks run) |
 
-The commands use the defaults of the image: account `ubuntu`, board name `kria.local`. The name works when board and PC are in the same
-network (router with DHCP). When it is not found, use the address from step 1 instead.
+The commands use the account `ubuntu` (default of the image) and the address `192.168.2.99`, which step 2 sets on the board.
 
 <br>
 
@@ -21,19 +21,55 @@ network (router with DHCP). When it is not found, use the address from step 1 in
 2. Check the boot firmware. Ubuntu 22.04 needs the 2022.1 boot firmware or later; the 2021.1 firmware of early boards does not
    boot it. The firmware is in the flash of the SOM, not on the SD card:
    [Kria SOM Boot Firmware Update](https://xilinx-wiki.atlassian.net/wiki/spaces/A/pages/3020685316/Kria+SOM+Boot+Firmware+Update).
-3. Connect Ethernet (the installation needs Internet access) and the USB UART (115200 8N1), then power the board.
-4. Log in on the console, set a new password when asked, and note the address:
-
-```
-ip -brief addr
-```
+3. Connect the USB UART (115200 8N1), then power the board.
+4. Log in on the console as `ubuntu` and set a new password when asked.
 
 <br>
 
-## 2. Login and system check
+## 2. Connection to the PC
+
+The Ubuntu image has no fixed address: it only asks a router for one (DHCP). Set `192.168.2.99`, the address that the PYNQ SD card
+images use, once on the console. The board still takes an address from a router as well.
+
+```
+sudo nmcli con mod "Wired connection 1" +ipv4.addresses 192.168.2.99/24
+sudo nmcli dev reapply eth0
+ip -brief addr show eth0
+```
+
+`nmcli con show` lists the connection names when yours is not `Wired connection 1`.
+
+### Directly to the PC (default)
+
+1. Connect the Ethernet port of the board to the PC.
+2. Give the Ethernet port of the PC a fixed address in the same network, for example `192.168.2.10`, netmask `255.255.255.0`, no
+   gateway.
+3. Use `192.168.2.99`:
+
+```
+ssh ubuntu@192.168.2.99
+```
+
+The board has no Internet access this way. Step 4 needs it: connect the board to a router for the installation.
+
+### Through a router
+
+Connect the board and the PC to the same router and leave the PC on automatic addresses (DHCP). Use the board name in place of
+`192.168.2.99`:
 
 ```
 ssh ubuntu@kria.local
+```
+
+When the name is not found, use the address that the router gave to the board (`ip -brief addr show eth0` on the console). When the
+router itself uses the network `192.168.2.x`, make sure that no other device has `192.168.2.99`.
+
+<br>
+
+## 3. Login and system check
+
+```
+ssh ubuntu@192.168.2.99
 ```
 
 ```
@@ -73,7 +109,9 @@ cat /sys/class/hwmon/hwmon0/temp1_input   # temperature, 1/1000 degC
 
 <br>
 
-## 3. Install Kria-PYNQ
+## 4. Install Kria-PYNQ
+
+The board needs Internet access for this step (step 2, Through a router).
 
 ```
 git clone https://github.com/Xilinx/Kria-PYNQ.git
@@ -113,9 +151,9 @@ Installed versions (`pip list`):
 
 <br>
 
-## 4. JupyterLab
+## 5. JupyterLab
 
-Open `http://kria.local:9090/lab`. The password after the installation is `xilinx`.
+Open `http://192.168.2.99:9090/lab` (through a router: `http://kria.local:9090/lab`). The password after the installation is `xilinx`.
 
 JupyterLab runs as root, and everyone who knows the password has root access to the board. Change the password, and do not make
 the port reachable from outside the local network.
